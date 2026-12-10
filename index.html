@@ -59,6 +59,17 @@
           <span class="tab-icon" aria-hidden="true">🌤️</span>
           <span>情緒天氣日曆</span>
         </button>
+        <button
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-micro"
+          id="tab-micro"
+          data-tab="micro"
+        >
+          <span class="tab-icon" aria-hidden="true">🎡</span>
+          <span>微行動轉盤</span>
+        </button>
       </nav>
     </header>
 
@@ -417,6 +428,107 @@
           <div class="calendar-analytics" id="calendar-analytics">
             <!-- 由 script.js 動態渲染本月統計數據與分佈圖 -->
           </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組四：微行動急救轉盤 ==================== -->
+      <section
+        id="panel-micro"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-micro"
+        hidden
+      >
+        <div class="card micro-card">
+          <div class="micro-header">
+            <div>
+              <h2>「微行動」急救轉盤</h2>
+              <p class="step-desc">
+                依據心理學「行為活化（Behavioral Activation）」原則：當大腦陷入內耗時，用一個 5 分鐘內能完成的小動作把身體帶回當下。
+              </p>
+            </div>
+            <span class="micro-count-pill" id="micro-today-count">🌱 今日已完成 0 個微行動</span>
+          </div>
+
+          <div class="wheel-layout">
+            <!-- 左側：轉盤舞台 -->
+            <div class="wheel-stage">
+              <div class="wheel-pointer" aria-hidden="true">▼</div>
+              <div class="wheel-outer">
+                <svg
+                  id="micro-wheel-svg"
+                  class="wheel-svg"
+                  viewBox="0 0 320 320"
+                  aria-label="微行動急救轉盤"
+                >
+                  <!-- 由 script.js 動態繪製 9 等分扇形與文字 -->
+                </svg>
+                <div class="wheel-hub" aria-hidden="true">🌿</div>
+              </div>
+              <button type="button" class="btn btn-accent wheel-spin-btn" id="spin-wheel-btn">
+                🎡 轉動急救轉盤
+              </button>
+            </div>
+
+            <!-- 右側：抽中任務卡片與 3 分鐘計時器 -->
+            <div class="micro-task-panel">
+              <div class="micro-task-card" id="micro-task-card">
+                <div class="micro-empty-state" id="micro-empty-state">
+                  <span class="micro-empty-icon" aria-hidden="true">🎡</span>
+                  <p>點擊「轉動急救轉盤」，讓系統為此刻的你挑選一個不費力的溫柔小行動。</p>
+                </div>
+
+                <div class="micro-active-task" id="micro-active-task" hidden>
+                  <span class="micro-task-badge">✨ 此刻的微行動處方</span>
+                  <h3 class="micro-task-title" id="micro-task-title">喝一杯溫水</h3>
+                  <p class="micro-task-desc" id="micro-task-desc">慢慢喝完，感受水流過喉嚨的溫度。</p>
+
+                  <!-- 3 分鐘選用計時器 -->
+                  <div class="micro-timer-box">
+                    <span class="micro-timer-display" id="micro-timer-display">03:00</span>
+                    <button type="button" class="btn btn-outline btn-sm" id="micro-timer-btn">
+                      ⏱️ 開始 3 分鐘計時
+                    </button>
+                  </div>
+
+                  <div class="micro-task-actions">
+                    <button type="button" class="btn btn-primary" id="micro-complete-btn">
+                      ✓ 我完成了
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="micro-feedback" id="micro-feedback" hidden aria-live="polite"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組五：清醒金句罐 ==================== -->
+      <section class="card jar-card" aria-label="清醒金句罐">
+        <div class="jar-top">
+          <div class="jar-title-group">
+            <span class="jar-icon" aria-hidden="true">🫙</span>
+            <div>
+              <h2>清醒金句罐</h2>
+              <p class="step-desc">
+                把狀態較平靜時寫下的「替代想法」收藏起來，在低潮時抽一張給自己看。
+              </p>
+            </div>
+          </div>
+          <div class="jar-controls">
+            <span class="jar-count-pill" id="jar-count-pill">⭐ 已收藏 0 句</span>
+            <button type="button" class="btn btn-secondary" id="draw-jar-btn">
+              🎲 抽一張清醒金句
+            </button>
+          </div>
+        </div>
+
+        <div class="jar-quote-box" id="jar-quote-box" aria-live="polite">
+          <p class="jar-quote-placeholder">
+            點擊右上角「🎲 抽一張清醒金句」，看看過去清醒的自己（或溫柔的 CBT 提醒）想對你說什麼。
+          </p>
         </div>
       </section>
     </main>

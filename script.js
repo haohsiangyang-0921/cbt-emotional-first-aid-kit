@@ -11,6 +11,41 @@
 
 /** LocalStorage 儲存鍵名 */
 const STORAGE_KEY = 'cbt_first_aid_records_v1';
+const QUOTES_JAR_KEY = 'cbt_quotes_jar_v1';
+const MICRO_ACTIONS_KEY = 'cbt_micro_actions_v1';
+
+/** 認知扭曲關鍵字自動預判規則（純前端中文比對） */
+const DISTORTION_KEYWORDS = {
+  catastrophizing: ['完蛋', '毀了', '一定會', '最壞', '來不及', '死定了', '被當', '崩潰', '搞砸'],
+  'all-or-nothing': ['完全', '徹底', '失敗', '零分', '毫無價值', '全毀', '沒用', /不是.+就是/],
+  overgeneralization: ['每次都', '永遠', '總是', '從來沒有', '大家都不', '每次', '都這樣'],
+  'mind-reading': ['他一定覺得', '大家都在看', '討厭我', '嘲笑', '看不起', '覺得我很', '一定覺得'],
+  'should-statements': ['應該', '必須', '一定得', '不能', '不該', '沒資格', '不配'],
+  'emotional-reasoning': ['感覺很糟', '覺得自己沒用', '好慌', '心裡覺得就是', '好無力', '覺得自己很']
+};
+
+/** 行為活化：微行動急救轉盤任務庫（9 個 5 分鐘內可完成的小行動） */
+const MICRO_ACTIONS = [
+  { short: '喝杯溫水', title: '喝一杯溫水', desc: '慢慢喝完這杯水，感受水流過喉嚨的溫暖與平靜。', color: '#E8F0EB' },
+  { short: '伸展肩頸', title: '伸展肩頸 30 秒', desc: '把雙肩輕輕往上提、停留 3 秒再放鬆垂下，重複 5 次。', color: '#FAF8F5' },
+  { short: '窗邊呼吸', title: '到窗邊看遠方深呼吸', desc: '將視線移開螢幕，看看遠處的樹葉或天空，深呼吸 5 次。', color: '#F9EDE8' },
+  { short: '整理角落', title: '整理桌面一個小角落', desc: '不用整理整張桌子，只清出巴掌大的整齊空間就好。', color: '#DCE8E0' },
+  { short: '溫水洗臉', title: '洗把臉感受水溫', desc: '去洗手間用清水拍拍臉龐，感受水流帶走緊繃感。', color: '#F3EFE9' },
+  { short: '傳個貼圖', title: '傳一則簡單問候給朋友', desc: '傳個早安貼圖或一句「最近還好嗎」給信任的人，不用長聊。', color: '#F5E2D8' },
+  { short: '起身拉筋', title: '站起來原地踏步 1 分鐘', desc: '離開椅子動一動腳踝與手臂，讓血液重新流動。', color: '#E8F0EB' },
+  { short: '傾聽三聲', title: '專心聽周圍的 3 種聲音', desc: '閉上眼睛 30 秒，辨識冷氣聲、風聲或遠處車聲，回到當下。', color: '#FAF8F5' },
+  { short: '記下小事', title: '寫下一件今天做完的小事', desc: '哪怕只是「準時起床」或「吃了一頓飯」，都值得被看見。', color: '#F9EDE8' }
+];
+
+/** 清醒金句罐：尚未收藏時的 6 句溫柔預設 CBT 金句 */
+const DEFAULT_CBT_QUOTES = [
+  '情緒就像天氣，會來也會走；感到烏雲密布不代表你的人生正在下雨。',
+  '「還沒有做到 100 分」和「我是一個失敗者」之間，其實隔著好幾個光年的距離。',
+  '大腦在疲憊時容易把風險放大成必然，先讓身體喝口水、喘口氣再做判斷。',
+  '你不需要在今天就把所有煩惱一次解決，只要挑出最小、做得到的那一步就好。',
+  '如果最好的朋友遇到一樣的事，你會溫柔地抱抱他；請也把這份溫柔留給自己。',
+  '想法只是大腦提出的一個假設，不是法院判決；你有權利隨時用新的證據更新它。'
+];
 
 /** 六種常見認知扭曲 (Cognitive Distortions) 資料庫 */
 const DISTORTION_DB = [
@@ -143,10 +178,12 @@ const wizardState = {
   thought: '',
   emotion: '焦慮',
   initialIntensity: 7,
-  selectedDistortions: [], // 儲存所選認知扭曲的 id
+  suggestedDistortions: [], // 關鍵字自動預判的認知扭曲 id
+  selectedDistortions: [],  // 儲存所選認知扭曲的 id
   reframedThought: '',
   finalIntensity: 4,
-  savedCurrentSession: false // 避免重複寫入同一筆處方卡
+  savedCurrentSession: false, // 避免重複寫入同一筆處方卡
+  lastSavedRecord: null       // 保留本次生成的處方卡物件
 };
 
 let lastDemoIndex = -1; // 避免連續按 Demo 按鈕重複同一句
@@ -282,11 +319,32 @@ function goToStep(stepNum) {
   });
 
   // 進入特定步驟時觸發對應渲染
-  if (stepNum === 3) {
+  if (stepNum === 2) {
+    wizardState.suggestedDistortions = detectSuggestedDistortions(wizardState.thought);
+    renderDistortionCards();
+  } else if (stepNum === 3) {
     renderSocraticQuestions();
   } else if (stepNum === 4) {
     finalizeAndRenderPrescription();
   }
+}
+
+/** 根據步驟一輸入的自動化想法，比對關鍵字預判可能符合的認知扭曲 */
+function detectSuggestedDistortions(thoughtText) {
+  const text = String(thoughtText || '').trim();
+  if (!text) return [];
+
+  const matched = [];
+  Object.entries(DISTORTION_KEYWORDS).forEach(([id, patterns]) => {
+    const hit = patterns.some((pattern) => {
+      if (pattern instanceof RegExp) {
+        return pattern.test(text);
+      }
+      return text.includes(pattern);
+    });
+    if (hit) matched.push(id);
+  });
+  return matched;
 }
 
 /** 步驟一：填入大學生常見煩惱範例 */
@@ -365,20 +423,25 @@ demoReframeBtn.addEventListener('click', () => {
   document.getElementById('step3-error').hidden = true;
 });
 
-/** 步驟二：渲染 6 張認知扭曲卡片 */
+/** 步驟二：渲染 6 張認知扭曲卡片（含關鍵字自動預判提示標籤） */
 function renderDistortionCards() {
   distortionGrid.innerHTML = '';
 
   DISTORTION_DB.forEach((item) => {
     const isSelected = wizardState.selectedDistortions.includes(item.id);
+    const isSuggested = wizardState.suggestedDistortions.includes(item.id);
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `distortion-card${isSelected ? ' selected' : ''}`;
+    btn.className = `distortion-card${isSelected ? ' selected' : ''}${isSuggested ? ' suggested' : ''}`;
     btn.setAttribute('aria-pressed', String(isSelected));
     btn.innerHTML = `
       <div class="distortion-card-top">
         <span class="distortion-title">${escapeHtml(item.name)}</span>
-        <span class="distortion-check" aria-hidden="true">✓</span>
+        <div class="distortion-card-right">
+          ${isSuggested ? '<span class="distortion-hint-badge">✨ 系統猜你可能有這項</span>' : ''}
+          <span class="distortion-check" aria-hidden="true">✓</span>
+        </div>
       </div>
       <p class="distortion-summary">${escapeHtml(item.summary)}</p>
     `;
@@ -486,6 +549,8 @@ function buildPrescriptionCardHTML(record) {
     .map((name) => `<span class="rx-tag"># ${escapeHtml(name)}</span>`)
     .join('');
 
+  const isFav = isQuoteInJar(record.id);
+
   return `
     <div class="rx-header">
       <div class="rx-brand">
@@ -512,35 +577,54 @@ function buildPrescriptionCardHTML(record) {
       <div class="rx-tags">${distortionBadges}</div>
       <div class="rx-score-shift">${shiftText}</div>
     </div>
+
+    <div class="rx-actions">
+      <button
+        type="button"
+        class="btn btn-sm btn-fav${isFav ? ' active' : ''}"
+        data-action="toggle-jar"
+        data-id="${escapeHtml(record.id)}"
+      >
+        ${isFav ? '★ 已收藏至金句罐' : '⭐ 收藏到清醒金句罐'}
+      </button>
+      <button
+        type="button"
+        class="btn btn-sm btn-outline"
+        data-action="export-card"
+        data-id="${escapeHtml(record.id)}"
+      >
+        📸 存成療癒小卡
+      </button>
+    </div>
   `;
 }
 
 /** 步驟四：儲存紀錄至 localStorage 並渲染處方卡 */
 function finalizeAndRenderPrescription() {
-  const distortionNames = DISTORTION_DB.filter((d) =>
-    wizardState.selectedDistortions.includes(d.id)
-  ).map((d) => d.name);
+  if (!wizardState.savedCurrentSession || !wizardState.lastSavedRecord) {
+    const distortionNames = DISTORTION_DB.filter((d) =>
+      wizardState.selectedDistortions.includes(d.id)
+    ).map((d) => d.name);
 
-  const record = {
-    id: `rx-${Date.now()}`,
-    date: formatDateKey(new Date()),
-    thought: wizardState.thought,
-    emotion: wizardState.emotion,
-    initialIntensity: wizardState.initialIntensity,
-    distortions: distortionNames,
-    reframedThought: wizardState.reframedThought,
-    finalIntensity: wizardState.finalIntensity
-  };
+    const record = {
+      id: `rx-${Date.now()}`,
+      date: formatDateKey(new Date()),
+      thought: wizardState.thought,
+      emotion: wizardState.emotion,
+      initialIntensity: wizardState.initialIntensity,
+      distortions: distortionNames,
+      reframedThought: wizardState.reframedThought,
+      finalIntensity: wizardState.finalIntensity
+    };
 
-  // 確保同一次練習只儲存一筆
-  if (!wizardState.savedCurrentSession) {
     const records = loadRecords();
     records.push(record);
     saveRecords(records);
     wizardState.savedCurrentSession = true;
+    wizardState.lastSavedRecord = record;
   }
 
-  prescriptionPreview.innerHTML = buildPrescriptionCardHTML(record);
+  prescriptionPreview.innerHTML = buildPrescriptionCardHTML(wizardState.lastSavedRecord);
 }
 
 /** 重置整個四步驟精靈，開始新練習 */
@@ -548,10 +632,12 @@ function resetWizard() {
   wizardState.thought = '';
   wizardState.emotion = '焦慮';
   wizardState.initialIntensity = 7;
+  wizardState.suggestedDistortions = [];
   wizardState.selectedDistortions = [];
   wizardState.reframedThought = '';
   wizardState.finalIntensity = 4;
   wizardState.savedCurrentSession = false;
+  wizardState.lastSavedRecord = null;
 
   thoughtInput.value = '';
   reframedInput.value = '';
@@ -1125,8 +1211,587 @@ document.getElementById('load-demo-records-btn').addEventListener('click', () =>
 document.getElementById('clear-records-btn').addEventListener('click', () => {
   localStorage.removeItem(STORAGE_KEY);
   wizardState.savedCurrentSession = false;
+  wizardState.lastSavedRecord = null;
   renderCalendar();
 });
 
 // 初次載入時渲染日曆資料
 renderCalendar();
+
+// ==========================================================================
+// 8. 模組四：清醒金句罐 (收藏替代想法 & 隨機抽卡)
+// ==========================================================================
+
+const jarCountPill = document.getElementById('jar-count-pill');
+const jarQuoteBox = document.getElementById('jar-quote-box');
+const drawJarBtn = document.getElementById('draw-jar-btn');
+
+/** 讀取金句罐收藏清單 */
+function loadJarQuotes() {
+  try {
+    const raw = localStorage.getItem(QUOTES_JAR_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.warn('讀取金句罐失敗：', err);
+    return [];
+  }
+}
+
+/** 寫入金句罐收藏清單 */
+function saveJarQuotes(quotes) {
+  try {
+    localStorage.setItem(QUOTES_JAR_KEY, JSON.stringify(quotes));
+  } catch (err) {
+    console.warn('寫入金句罐失敗：', err);
+  }
+}
+
+/** 檢查某筆處方卡是否已收藏 */
+function isQuoteInJar(recordId) {
+  return loadJarQuotes().some((q) => q.id === recordId);
+}
+
+/** 更新金句罐收藏數量顯示 */
+function updateJarCountUI() {
+  const count = loadJarQuotes().length;
+  jarCountPill.textContent = `⭐ 已收藏 ${count} 句`;
+}
+
+/** 依 recordId 尋找處方卡資料（涵蓋 localStorage 與本次練習） */
+function findRecordById(recordId) {
+  const records = loadRecords();
+  const found = records.find((r) => r.id === recordId);
+  if (found) return found;
+  if (wizardState.lastSavedRecord && wizardState.lastSavedRecord.id === recordId) {
+    return wizardState.lastSavedRecord;
+  }
+  return null;
+}
+
+/** 切換收藏／取消收藏至清醒金句罐 */
+function toggleQuoteInJar(recordId, buttonEl) {
+  const quotes = loadJarQuotes();
+  const existsIdx = quotes.findIndex((q) => q.id === recordId);
+
+  if (existsIdx >= 0) {
+    quotes.splice(existsIdx, 1);
+    saveJarQuotes(quotes);
+    if (buttonEl) {
+      buttonEl.classList.remove('active');
+      buttonEl.textContent = '⭐ 收藏到清醒金句罐';
+    }
+  } else {
+    const record = findRecordById(recordId);
+    if (!record) return;
+    quotes.push({
+      id: record.id,
+      date: record.date,
+      emotion: record.emotion,
+      reframedThought: record.reframedThought,
+      initialIntensity: record.initialIntensity,
+      finalIntensity: record.finalIntensity
+    });
+    saveJarQuotes(quotes);
+    if (buttonEl) {
+      buttonEl.classList.add('active');
+      buttonEl.textContent = '★ 已收藏至金句罐';
+    }
+  }
+
+  updateJarCountUI();
+}
+
+/** 抽取一張清醒金句 */
+function drawRandomJarQuote() {
+  const savedQuotes = loadJarQuotes();
+
+  // 重新觸發彈跳動畫
+  jarQuoteBox.classList.remove('pop');
+  void jarQuoteBox.offsetWidth;
+  jarQuoteBox.classList.add('pop');
+
+  if (savedQuotes.length > 0) {
+    const picked = savedQuotes[Math.floor(Math.random() * savedQuotes.length)];
+    const diff = picked.initialIntensity - picked.finalIntensity;
+    const diffInfo =
+      diff > 0
+        ? `當時情緒從 ${picked.initialIntensity} 分降至 ${picked.finalIntensity} 分`
+        : `當時情緒強度 ${picked.finalIntensity} 分`;
+
+    jarQuoteBox.innerHTML = `
+      <span class="jar-quote-source">🌿 過去清醒的自己寫給現在的話</span>
+      <p class="jar-quote-text">「${escapeHtml(picked.reframedThought)}」</p>
+      <div class="jar-quote-meta">收藏於 ${escapeHtml(picked.date)} · 面對「${escapeHtml(picked.emotion)}」時寫下（${diffInfo}）</div>
+    `;
+  } else {
+    const fallback = DEFAULT_CBT_QUOTES[Math.floor(Math.random() * DEFAULT_CBT_QUOTES.length)];
+    jarQuoteBox.innerHTML = `
+      <span class="jar-quote-source default-tip">💡 溫柔預設金句（尚未收藏個人金句）</span>
+      <p class="jar-quote-text">「${escapeHtml(fallback)}」</p>
+      <div class="jar-quote-meta">完成上方「認知扭曲翻譯機」後，點擊處方箋上的「⭐ 收藏到清醒金句罐」，就能把自己的話放進罐子裡喔！</div>
+    `;
+  }
+}
+
+drawJarBtn.addEventListener('click', drawRandomJarQuote);
+
+/** 處方箋按鈕事件委派（同時支援步驟四預覽與日曆回顧彈窗） */
+function handlePrescriptionActionClick(event) {
+  const btn = event.target.closest('button[data-action]');
+  if (!btn) return;
+
+  const action = btn.dataset.action;
+  const recordId = btn.dataset.id;
+
+  if (action === 'toggle-jar') {
+    toggleQuoteInJar(recordId, btn);
+  } else if (action === 'export-card') {
+    const record = findRecordById(recordId);
+    if (record) {
+      exportPrescriptionAsImage(record);
+    }
+  }
+}
+
+prescriptionPreview.addEventListener('click', handlePrescriptionActionClick);
+modalRecordsList.addEventListener('click', handlePrescriptionActionClick);
+
+updateJarCountUI();
+
+// ==========================================================================
+// 9. 模組五：處方箋存成療癒小卡 (HTML5 Canvas 匯出高解析度 PNG)
+// ==========================================================================
+
+/** Canvas 圓角矩形輔助函式 */
+function drawRoundedRect(ctx, x, y, width, height, radius) {
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + width - radius, y);
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+  ctx.lineTo(x + width, y + height - radius);
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  ctx.lineTo(x + radius, y + height);
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+/** 中文自動換行函式：依像素寬度拆行並保留換行符號 */
+function wrapTextLines(ctx, text, maxWidth) {
+  const paragraphs = String(text || '').split(/\r?\n/);
+  const lines = [];
+
+  paragraphs.forEach((para) => {
+    if (!para) {
+      lines.push('');
+      return;
+    }
+    let currentLine = '';
+    for (let i = 0; i < para.length; i += 1) {
+      const char = para[i];
+      const testLine = currentLine + char;
+      if (ctx.measureText(testLine).width > maxWidth && currentLine.length > 0) {
+        lines.push(currentLine);
+        currentLine = char;
+      } else {
+        currentLine = testLine;
+      }
+    }
+    if (currentLine) {
+      lines.push(currentLine);
+    }
+  });
+
+  return lines;
+}
+
+/** 將認知重構處方箋繪製成 1080×1350 高解析度 PNG 圖卡並下載 */
+function exportPrescriptionAsImage(record) {
+  const canvas = document.createElement('canvas');
+  const W = 1080;
+  const H = 1350;
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  const fontFamily = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+  const weather = getWeatherByIntensity(record.finalIntensity);
+  const diff = record.initialIntensity - record.finalIntensity;
+  const shiftText =
+    diff > 0
+      ? `情緒強度：${record.initialIntensity} → ${record.finalIntensity} 分（下降 ${diff} 分 ↓）`
+      : `情緒強度：${record.initialIntensity} → ${record.finalIntensity} 分`;
+
+  // 1. 米白暖燕麥背景與柔和植物光暈
+  ctx.fillStyle = '#FAF8F5';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(107, 142, 120, 0.09)';
+  ctx.beginPath();
+  ctx.arc(160, 180, 240, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(217, 138, 108, 0.09)';
+  ctx.beginPath();
+  ctx.arc(920, 1170, 260, 0, Math.PI * 2);
+  ctx.fill();
+
+  // 2. 主卡片外框
+  const cardX = 64;
+  const cardY = 64;
+  const cardW = W - 128;
+  const cardH = H - 128;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(58, 58, 58, 0.08)';
+  ctx.shadowBlur = 32;
+  ctx.shadowOffsetY = 12;
+  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 36);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fill();
+  ctx.restore();
+
+  drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 36);
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#6B8E78';
+  ctx.stroke();
+
+  // 3. 頂部標題與日期天氣
+  const innerX = cardX + 56;
+  const innerW = cardW - 112;
+  let cursorY = cardY + 78;
+
+  ctx.fillStyle = '#567662';
+  ctx.font = `700 36px ${fontFamily}`;
+  ctx.fillText('🌿 情緒急救箱・認知重構處方箋', innerX, cursorY);
+
+  cursorY += 48;
+  ctx.fillStyle = '#6E6A66';
+  ctx.font = `500 26px ${fontFamily}`;
+  ctx.fillText(`${record.date}   |   ${weather.icon} ${weather.label}`, innerX, cursorY);
+
+  cursorY += 34;
+  ctx.save();
+  ctx.setLineDash([10, 10]);
+  ctx.strokeStyle = '#E6E0D8';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(innerX, cursorY);
+  ctx.lineTo(innerX + innerW, cursorY);
+  ctx.stroke();
+  ctx.restore();
+
+  cursorY += 44;
+
+  // 4. 動態計算前後兩個文字框的字級與高度，避免長文超出邊界
+  const maxContentBottom = cardY + cardH - 220;
+  const availableForBoxes = maxContentBottom - cursorY - 28;
+  let bodyFontSize = 30;
+  let lineHeight = 46;
+  let thoughtLines = [];
+  let reframedLines = [];
+  let box1H = 0;
+  let box2H = 0;
+
+  while (bodyFontSize >= 22) {
+    lineHeight = Math.round(bodyFontSize * 1.52);
+    ctx.font = `500 ${bodyFontSize}px ${fontFamily}`;
+    thoughtLines = wrapTextLines(ctx, record.thought, innerW - 64);
+    reframedLines = wrapTextLines(ctx, record.reframedThought, innerW - 64);
+
+    box1H = 88 + thoughtLines.length * lineHeight + 28;
+    box2H = 88 + reframedLines.length * lineHeight + 28;
+
+    if (box1H + box2H <= availableForBoxes) {
+      break;
+    }
+    bodyFontSize -= 2;
+  }
+
+  // 繪製文字方塊 1：自動化負面想法
+  drawRoundedRect(ctx, innerX, cursorY, innerW, box1H, 24);
+  ctx.fillStyle = '#FAF8F5';
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#E6E0D8';
+  ctx.stroke();
+
+  ctx.fillStyle = '#6E6A66';
+  ctx.font = `700 24px ${fontFamily}`;
+  ctx.fillText(`原本的自動化負面想法（${record.emotion}）`, innerX + 32, cursorY + 48);
+
+  ctx.fillStyle = '#3A3A3A';
+  ctx.font = `500 ${bodyFontSize}px ${fontFamily}`;
+  thoughtLines.forEach((line, idx) => {
+    ctx.fillText(line, innerX + 32, cursorY + 94 + idx * lineHeight);
+  });
+
+  cursorY += box1H + 28;
+
+  // 繪製文字方塊 2：重構後替代想法
+  drawRoundedRect(ctx, innerX, cursorY, innerW, box2H, 24);
+  ctx.fillStyle = '#F2F7F4';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = '#6B8E78';
+  ctx.stroke();
+
+  ctx.fillStyle = '#567662';
+  ctx.font = `700 24px ${fontFamily}`;
+  ctx.fillText('重構後的客觀替代想法', innerX + 32, cursorY + 48);
+
+  ctx.fillStyle = '#3A3A3A';
+  ctx.font = `600 ${bodyFontSize}px ${fontFamily}`;
+  reframedLines.forEach((line, idx) => {
+    ctx.fillText(line, innerX + 32, cursorY + 94 + idx * lineHeight);
+  });
+
+  // 5. 底部認知扭曲 #標籤 與情緒強度對比
+  const footerTop = cardY + cardH - 180;
+  ctx.font = `600 24px ${fontFamily}`;
+  let tagX = innerX;
+  let tagY = footerTop;
+
+  (record.distortions || []).forEach((tagName) => {
+    const label = `# ${tagName}`;
+    const pillW = ctx.measureText(label).width + 36;
+    if (tagX + pillW > innerX + innerW) {
+      tagX = innerX;
+      tagY += 48;
+    }
+    drawRoundedRect(ctx, tagX, tagY - 30, pillW, 42, 21);
+    ctx.fillStyle = '#F9EDE8';
+    ctx.fill();
+    ctx.fillStyle = '#C27456';
+    ctx.fillText(label, tagX + 18, tagY);
+    tagX += pillW + 12;
+  });
+
+  // 情緒分數變化膠囊
+  const shiftY = cardY + cardH - 82;
+  ctx.font = `700 28px ${fontFamily}`;
+  const shiftW = ctx.measureText(shiftText).width + 44;
+  drawRoundedRect(ctx, innerX, shiftY - 36, shiftW, 52, 26);
+  ctx.fillStyle = '#E8F0EB';
+  ctx.fill();
+  ctx.fillStyle = '#567662';
+  ctx.fillText(shiftText, innerX + 22, shiftY);
+
+  // 右下角品牌浮水印
+  ctx.fillStyle = '#6E6A66';
+  ctx.font = `500 20px ${fontFamily}`;
+  const watermark = 'CBT First-Aid Kit';
+  const wmW = ctx.measureText(watermark).width;
+  ctx.fillText(watermark, innerX + innerW - wmW, shiftY);
+
+  // 6. 觸發 PNG 下載
+  const link = document.createElement('a');
+  link.download = `情緒處方箋_${record.date}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+// ==========================================================================
+// 10. 模組六：微行動急救轉盤 (行為活化 + 3 分鐘計時 + 今日完成次數)
+// ==========================================================================
+
+const microWheelSvg = document.getElementById('micro-wheel-svg');
+const spinWheelBtn = document.getElementById('spin-wheel-btn');
+const microTodayCountEl = document.getElementById('micro-today-count');
+const microEmptyState = document.getElementById('micro-empty-state');
+const microActiveTask = document.getElementById('micro-active-task');
+const microTaskTitle = document.getElementById('micro-task-title');
+const microTaskDesc = document.getElementById('micro-task-desc');
+const microTimerDisplay = document.getElementById('micro-timer-display');
+const microTimerBtn = document.getElementById('micro-timer-btn');
+const microCompleteBtn = document.getElementById('micro-complete-btn');
+const microFeedback = document.getElementById('micro-feedback');
+
+const microState = {
+  isSpinning: false,
+  currentRotation: 0,
+  selectedAction: null,
+  timerSecondsLeft: 180,
+  timerRunning: false,
+  timerIntervalId: null
+};
+
+/** 讀取今日微行動完成次數 */
+function loadTodayMicroCount() {
+  const todayKey = formatDateKey(new Date());
+  try {
+    const raw = localStorage.getItem(MICRO_ACTIONS_KEY);
+    if (!raw) return 0;
+    const data = JSON.parse(raw);
+    return data && data.date === todayKey ? Number(data.count) || 0 : 0;
+  } catch (err) {
+    console.warn('讀取微行動紀錄失敗：', err);
+    return 0;
+  }
+}
+
+/** 累加並儲存今日微行動完成次數 */
+function incrementTodayMicroCount() {
+  const todayKey = formatDateKey(new Date());
+  const nextCount = loadTodayMicroCount() + 1;
+  try {
+    localStorage.setItem(
+      MICRO_ACTIONS_KEY,
+      JSON.stringify({ date: todayKey, count: nextCount })
+    );
+  } catch (err) {
+    console.warn('寫入微行動紀錄失敗：', err);
+  }
+  updateMicroCountUI();
+  return nextCount;
+}
+
+function updateMicroCountUI() {
+  const count = loadTodayMicroCount();
+  microTodayCountEl.textContent = `🌱 今日已完成 ${count} 個微行動`;
+}
+
+/** 繪製 9 等分 SVG 植物療癒轉盤 */
+function renderMicroWheelSVG() {
+  const total = MICRO_ACTIONS.length;
+  const cx = 160;
+  const cy = 160;
+  const r = 156;
+  const sliceDeg = 360 / total;
+  let svgParts = '';
+
+  MICRO_ACTIONS.forEach((action, idx) => {
+    const startAngle = (idx * sliceDeg - 90) * (Math.PI / 180);
+    const endAngle = ((idx + 1) * sliceDeg - 90) * (Math.PI / 180);
+    const x1 = cx + r * Math.cos(startAngle);
+    const y1 = cy + r * Math.sin(startAngle);
+    const x2 = cx + r * Math.cos(endAngle);
+    const y2 = cy + r * Math.sin(endAngle);
+
+    const midDeg = idx * sliceDeg + sliceDeg / 2 - 90;
+    const midRad = midDeg * (Math.PI / 180);
+    const textX = cx + 98 * Math.cos(midRad);
+    const textY = cy + 98 * Math.sin(midRad);
+
+    svgParts += `
+      <path
+        d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+        fill="${action.color}"
+        stroke="#D8D1C7"
+        stroke-width="1.2"
+      />
+      <text
+        x="${textX.toFixed(2)}"
+        y="${textY.toFixed(2)}"
+        fill="#3A3A3A"
+        font-size="11.5"
+        font-weight="700"
+        text-anchor="middle"
+        dominant-baseline="middle"
+        transform="rotate(${(midDeg + 90).toFixed(2)} ${textX.toFixed(2)} ${textY.toFixed(2)})"
+      >${escapeHtml(action.short)}</text>
+    `;
+  });
+
+  microWheelSvg.innerHTML = svgParts;
+}
+
+/** 重置 3 分鐘選用計時器 */
+function resetMicroTimer() {
+  clearInterval(microState.timerIntervalId);
+  microState.timerRunning = false;
+  microState.timerSecondsLeft = 180;
+  microTimerDisplay.textContent = '03:00';
+  microTimerBtn.textContent = '⏱️ 開始 3 分鐘計時';
+}
+
+/** 轉動微行動急救轉盤 */
+function spinMicroWheel() {
+  if (microState.isSpinning) return;
+
+  microState.isSpinning = true;
+  spinWheelBtn.disabled = true;
+  spinWheelBtn.textContent = '🎡 轉盤轉動中...';
+  microFeedback.hidden = true;
+  resetMicroTimer();
+
+  const total = MICRO_ACTIONS.length;
+  const sliceDeg = 360 / total;
+  const targetIndex = Math.floor(Math.random() * total);
+
+  // 計算讓 targetIndex 扇形中央對準頂端指針 (0deg) 的目標角度
+  const desiredMod = (360 - (targetIndex * sliceDeg + sliceDeg / 2)) % 360;
+  const currentMod = ((microState.currentRotation % 360) + 360) % 360;
+  const delta = (desiredMod - currentMod + 360) % 360;
+
+  microState.currentRotation += 360 * 5 + delta;
+  microWheelSvg.style.transform = `rotate(${microState.currentRotation}deg)`;
+
+  setTimeout(() => {
+    microState.isSpinning = false;
+    microState.selectedAction = MICRO_ACTIONS[targetIndex];
+    spinWheelBtn.disabled = false;
+    spinWheelBtn.textContent = '🎡 再轉一次轉盤';
+
+    microEmptyState.hidden = true;
+    microActiveTask.hidden = false;
+    microTaskTitle.textContent = microState.selectedAction.title;
+    microTaskDesc.textContent = microState.selectedAction.desc;
+  }, 3850);
+}
+
+/** 切換 3 分鐘計時器 */
+function toggleMicroTimer() {
+  if (microState.timerRunning) {
+    clearInterval(microState.timerIntervalId);
+    microState.timerRunning = false;
+    microTimerBtn.textContent = '▶ 繼續計時';
+    return;
+  }
+
+  if (microState.timerSecondsLeft <= 0) {
+    microState.timerSecondsLeft = 180;
+  }
+
+  microState.timerRunning = true;
+  microTimerBtn.textContent = '⏸ 暫停計時';
+
+  microState.timerIntervalId = setInterval(() => {
+    microState.timerSecondsLeft -= 1;
+    const mins = String(Math.floor(microState.timerSecondsLeft / 60)).padStart(2, '0');
+    const secs = String(microState.timerSecondsLeft % 60).padStart(2, '0');
+    microTimerDisplay.textContent = `${mins}:${secs}`;
+
+    if (microState.timerSecondsLeft <= 0) {
+      clearInterval(microState.timerIntervalId);
+      microState.timerRunning = false;
+      microTimerBtn.textContent = '⏱️ 重新計時';
+      microFeedback.hidden = false;
+      microFeedback.textContent = '⏰ 3 分鐘時間到囉！不論做完多少，你已經成功幫自己按下暫停鍵了。';
+    }
+  }, 1000);
+}
+
+/** 完成微行動並給予正向鼓勵 */
+function completeMicroAction() {
+  if (!microState.selectedAction) return;
+  resetMicroTimer();
+  const count = incrementTodayMicroCount();
+  const praises = [
+    `太棒了！你完成了「${microState.selectedAction.title}」，今天已經照顧自己 ${count} 次了 🌿`,
+    `溫柔的一小步也是很棒的進展！已完成「${microState.selectedAction.title}」（今日第 ${count} 次）✨`,
+    `身體動起來了，大腦也跟著喘口氣。謝謝願意照顧自己的你（今日第 ${count} 次完成）💚`
+  ];
+  microFeedback.hidden = false;
+  microFeedback.textContent = praises[Math.floor(Math.random() * praises.length)];
+}
+
+spinWheelBtn.addEventListener('click', spinMicroWheel);
+microTimerBtn.addEventListener('click', toggleMicroTimer);
+microCompleteBtn.addEventListener('click', completeMicroAction);
+
+renderMicroWheelSVG();
+updateMicroCountUI();
