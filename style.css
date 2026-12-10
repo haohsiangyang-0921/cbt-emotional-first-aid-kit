@@ -1,0 +1,1302 @@
+/* ==========================================================================
+   心理學「認知重構」情緒急救箱 - 視覺樣式表
+   風格定位：溫暖、療癒、現代心理諮商室質感 (Warm & Healing Aesthetic)
+   ========================================================================== */
+
+:root {
+  --bg-oat: #FAF8F5;          /* 暖燕麥奶白主背景 */
+  --bg-card: #FFFFFF;         /* 卡片純白底 */
+  --bg-soft: #F3EFE9;         /* 柔和米灰輔助底 */
+  --sage: #6B8E78;            /* 鼠尾草綠主色 */
+  --sage-dark: #567662;       /* 深鼠尾草綠（hover） */
+  --sage-light: #E8F0EB;      /* 淺鼠尾草綠（標籤/選中底） */
+  --terracotta: #D98A6C;      /* 柔霧陶土橘（強調色） */
+  --terracotta-dark: #C27456; /* 深陶土橘 */
+  --terracotta-light: #F9EDE8;/* 淺陶土橘底 */
+  --text-main: #3A3A3A;       /* 深灰褐主文字 */
+  --text-muted: #6E6A66;      /* 次要說明文字 */
+  --border-soft: #E6E0D8;     /* 溫潤邊框色 */
+  --shadow-soft: 0 10px 30px rgba(58, 58, 58, 0.06);
+  --shadow-hover: 0 12px 28px rgba(107, 142, 120, 0.14);
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background-color: var(--bg-oat);
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(107, 142, 120, 0.08) 0%, transparent 40%),
+    radial-gradient(circle at 88% 85%, rgba(217, 138, 108, 0.08) 0%, transparent 42%);
+  color: var(--text-main);
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+button,
+input,
+textarea {
+  font-family: inherit;
+}
+
+/* ==================== 版面外框與頂部導覽 ==================== */
+.app-shell {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.brand-area {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--sage-light), #dce8e0);
+  display: grid;
+  place-items: center;
+  font-size: 1.6rem;
+  box-shadow: 0 4px 12px rgba(107, 142, 120, 0.15);
+  flex-shrink: 0;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--text-main);
+}
+
+.app-subtitle {
+  margin: 2px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* 分頁導覽列 (Tab Navigation) */
+.tab-nav {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  background: var(--bg-soft);
+  padding: 6px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-soft);
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.tab-btn:hover {
+  color: var(--text-main);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.tab-btn.active {
+  background: var(--bg-card);
+  color: var(--sage-dark);
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(58, 58, 58, 0.07);
+}
+
+.main-content {
+  flex: 1;
+}
+
+.tab-panel {
+  animation: fadeSlideIn 0.3s ease;
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+@keyframes fadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 共用卡片 */
+.card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-soft);
+  padding: 30px;
+}
+
+/* ==================== 按鈕系統 ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 22px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.btn-primary {
+  background: var(--sage);
+  color: #fff;
+}
+.btn-primary:hover {
+  background: var(--sage-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(107, 142, 120, 0.25);
+}
+
+.btn-secondary {
+  background: var(--sage-light);
+  color: var(--sage-dark);
+}
+.btn-secondary:hover {
+  background: #dce8e0;
+}
+
+.btn-accent {
+  background: var(--terracotta);
+  color: #fff;
+}
+.btn-accent:hover {
+  background: var(--terracotta-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(217, 138, 108, 0.28);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-muted);
+  border-color: var(--border-soft);
+}
+.btn-ghost:hover {
+  background: var(--bg-soft);
+  color: var(--text-main);
+}
+
+.btn-outline {
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-color: var(--border-soft);
+}
+.btn-outline:hover {
+  border-color: var(--sage);
+  color: var(--sage-dark);
+}
+
+/* Demo 輔助按鈕 */
+.btn-demo-inline {
+  background: var(--terracotta-light);
+  color: var(--terracotta-dark);
+  border: 1px dashed rgba(217, 138, 108, 0.55);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-demo-inline:hover {
+  background: #f5dfd6;
+  transform: translateY(-1px);
+}
+
+.btn-demo-danger {
+  background: transparent;
+  color: var(--text-muted);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-pill);
+  padding: 6px 14px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.btn-demo-danger:hover {
+  background: #fdf0ed;
+  color: #b8563c;
+  border-color: #e6b8ac;
+}
+
+/* ==================== 模組一：認知扭曲翻譯機 ==================== */
+.stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.step-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 72px;
+}
+
+.step-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  display: grid;
+  place-items: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 2px solid transparent;
+  transition: var(--transition);
+}
+
+.step-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  font-weight: 500;
+  text-align: center;
+}
+
+.step-line {
+  flex: 1;
+  height: 2px;
+  background: var(--border-soft);
+  margin: 0 6px 20px;
+  transition: var(--transition);
+}
+
+.step-item.active .step-circle {
+  background: var(--sage);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--sage-light);
+}
+.step-item.active .step-label {
+  color: var(--sage-dark);
+  font-weight: 700;
+}
+
+.step-item.done .step-circle {
+  background: var(--sage-light);
+  color: var(--sage-dark);
+  border-color: var(--sage);
+}
+.step-item.done .step-label {
+  color: var(--sage-dark);
+}
+
+.wizard-step {
+  display: none;
+  animation: fadeSlideIn 0.25s ease;
+}
+.wizard-step.active {
+  display: block;
+}
+
+.step-header {
+  margin-bottom: 22px;
+}
+.step-header.center {
+  text-align: center;
+}
+.step-header h2 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+  color: var(--text-main);
+}
+.step-desc {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--text-muted);
+}
+
+.form-group {
+  margin-bottom: 22px;
+}
+
+.label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+.label-row .form-label {
+  margin-bottom: 0;
+}
+
+.form-textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-soft);
+  background: var(--bg-oat);
+  color: var(--text-main);
+  font-size: 0.98rem;
+  line-height: 1.6;
+  resize: vertical;
+  transition: var(--transition);
+}
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--sage);
+  background: #fff;
+  box-shadow: 0 0 0 4px var(--sage-light);
+}
+
+/* 情緒標籤 */
+.emotion-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.emotion-pill {
+  padding: 9px 16px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-soft);
+  background: var(--bg-oat);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.emotion-pill:hover {
+  border-color: var(--sage);
+}
+.emotion-pill.active {
+  background: var(--sage);
+  color: #fff;
+  border-color: var(--sage);
+  box-shadow: 0 4px 12px rgba(107, 142, 120, 0.25);
+}
+
+/* 情緒強度滑桿 */
+.slider-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.slider-header .form-label {
+  margin-bottom: 0;
+}
+
+.intensity-badge {
+  background: var(--terracotta-light);
+  color: var(--terracotta-dark);
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+}
+.intensity-badge.sage {
+  background: var(--sage-light);
+  color: var(--sage-dark);
+}
+
+.range-slider {
+  width: 100%;
+  accent-color: var(--sage);
+  cursor: pointer;
+  height: 8px;
+}
+
+.slider-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.inline-warning {
+  background: var(--terracotta-light);
+  color: #a64d32;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  margin: 0 0 16px;
+}
+
+.wizard-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+.wizard-actions.right {
+  justify-content: flex-end;
+}
+.wizard-actions.center-wrap {
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* 步驟二：認知扭曲卡片網格 */
+.distortion-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.distortion-card {
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-soft);
+  background: var(--bg-oat);
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+}
+
+.distortion-card:hover {
+  border-color: var(--sage);
+  background: #fff;
+  box-shadow: var(--shadow-hover);
+}
+
+.distortion-card.selected {
+  border-color: var(--sage);
+  background: var(--sage-light);
+  box-shadow: 0 6px 18px rgba(107, 142, 120, 0.16);
+}
+
+.distortion-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.distortion-title {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--text-main);
+}
+
+.distortion-check {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-soft);
+  background: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 0.78rem;
+  color: transparent;
+  transition: var(--transition);
+}
+.distortion-card.selected .distortion-check {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #fff;
+}
+
+.distortion-summary {
+  margin: 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+/* 心理學解析區 */
+.distortion-insight {
+  background: var(--bg-soft);
+  border-left: 4px solid var(--sage);
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+}
+
+.insight-placeholder {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.insight-item + .insight-item {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border-soft);
+}
+
+.insight-title {
+  font-weight: 700;
+  color: var(--sage-dark);
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.insight-text {
+  margin: 0 0 6px;
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.insight-prompt {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--terracotta-dark);
+  font-weight: 500;
+}
+
+/* 步驟三：蘇格拉底提問框 */
+.socratic-box {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.socratic-card {
+  background: var(--sage-light);
+  border-radius: 14px;
+  padding: 15px 18px;
+  border: 1px solid rgba(107, 142, 120, 0.25);
+}
+
+.socratic-tag {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--sage-dark);
+  background: rgba(255, 255, 255, 0.75);
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 6px;
+}
+
+.socratic-question {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* 步驟四：處方箋卡片 */
+.saved-pill {
+  display: inline-block;
+  background: var(--sage-light);
+  color: var(--sage-dark);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 10px;
+}
+
+.prescription-card {
+  background: var(--bg-oat);
+  border: 1.5px solid var(--border-soft);
+  border-radius: 16px;
+  padding: 24px;
+  position: relative;
+  box-shadow: 0 8px 24px rgba(58, 58, 58, 0.05);
+}
+
+.rx-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1.5px dashed var(--border-soft);
+  margin-bottom: 18px;
+}
+
+.rx-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--sage-dark);
+  font-size: 1rem;
+}
+
+.rx-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.rx-weather-pill {
+  background: #fff;
+  border: 1px solid var(--border-soft);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.rx-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.rx-box {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border-soft);
+}
+
+.rx-box.after {
+  border-color: rgba(107, 142, 120, 0.45);
+  background: linear-gradient(180deg, #ffffff, #f6faf7);
+}
+
+.rx-box-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+  display: block;
+}
+.rx-box.after .rx-box-label {
+  color: var(--sage-dark);
+}
+
+.rx-box p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+.rx-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1.5px dashed var(--border-soft);
+}
+
+.rx-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rx-tag {
+  font-size: 0.78rem;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.rx-score-shift {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--sage-dark);
+  background: var(--sage-light);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+}
+
+/* ==================== 模組二：4-7-8 呼吸節奏引導器 ==================== */
+.breath-card {
+  text-align: center;
+}
+
+.breath-header {
+  max-width: 600px;
+  margin: 0 auto 24px;
+}
+
+.breath-header h2 {
+  margin: 0 0 8px;
+  font-size: 1.35rem;
+}
+
+.breath-stage {
+  height: 300px;
+  display: grid;
+  place-items: center;
+  margin: 10px 0 22px;
+}
+
+.breath-halo-outer {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(107, 142, 120, 0.24) 0%, rgba(107, 142, 120, 0.06) 72%);
+  display: grid;
+  place-items: center;
+  transform: scale(1);
+  transition: transform 0.6s ease, box-shadow 0.6s ease, background 0.6s ease;
+}
+
+.breath-halo-mid {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: rgba(107, 142, 120, 0.16);
+  pointer-events: none;
+}
+
+.breath-core {
+  position: relative;
+  z-index: 2;
+  width: 126px;
+  height: 126px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(107, 142, 120, 0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+.breath-phase {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--sage-dark);
+}
+
+.breath-timer {
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+  line-height: 1.2;
+  margin: 2px 0;
+}
+
+.breath-cycle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* 三階段 CSS 動畫狀態 */
+.breath-halo-outer.phase-inhale {
+  transform: scale(1.55);
+  transition: transform 4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 1s ease;
+  box-shadow: 0 0 38px rgba(107, 142, 120, 0.32);
+}
+
+.breath-halo-outer.phase-hold {
+  transform: scale(1.55);
+  transition: transform 0.3s ease, box-shadow 1.2s ease;
+  box-shadow: 0 0 54px rgba(217, 138, 108, 0.45);
+  background: radial-gradient(circle, rgba(217, 138, 108, 0.26) 0%, rgba(107, 142, 120, 0.1) 72%);
+}
+
+.breath-halo-outer.phase-exhale {
+  transform: scale(1);
+  transition: transform 8s cubic-bezier(0.35, 0.1, 0.25, 1), box-shadow 2s ease;
+  box-shadow: 0 0 12px rgba(107, 142, 120, 0.12);
+}
+
+.breath-legend {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  transition: var(--transition);
+}
+
+.legend-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border-soft);
+}
+
+.legend-item.active {
+  background: var(--sage-light);
+  color: var(--sage-dark);
+  font-weight: 700;
+}
+.legend-item.active .legend-dot {
+  background: var(--sage);
+}
+.legend-item[data-phase="hold"].active {
+  background: var(--terracotta-light);
+  color: var(--terracotta-dark);
+}
+.legend-item[data-phase="hold"].active .legend-dot {
+  background: var(--terracotta);
+}
+
+.breath-controls {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* ==================== 模組三：情緒天氣日曆 ==================== */
+.calendar-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.calendar-top-bar h2 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+}
+
+.calendar-demo-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.calendar-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: var(--bg-oat);
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+}
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.current-month-label {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  min-width: 110px;
+  text-align: center;
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-soft);
+  background: #fff;
+  color: var(--text-main);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: var(--transition);
+}
+.icon-btn:hover {
+  border-color: var(--sage);
+  color: var(--sage-dark);
+}
+
+.weather-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.cal-cell {
+  min-height: 76px;
+  border-radius: 12px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-oat);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: var(--transition);
+}
+
+.cal-cell.empty {
+  background: transparent;
+  border-color: transparent;
+}
+
+.cal-cell.today {
+  border-color: var(--sage);
+  background: #fff;
+}
+
+.cal-cell.has-record {
+  background: #fff;
+  cursor: pointer;
+  border-color: rgba(107, 142, 120, 0.45);
+}
+.cal-cell.has-record:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--sage);
+}
+
+.cal-day-num {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.cal-cell.today .cal-day-num {
+  color: var(--sage-dark);
+  font-weight: 700;
+}
+
+.cal-weather {
+  font-size: 1.5rem;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.cal-count {
+  font-size: 0.7rem;
+  color: var(--sage-dark);
+  text-align: center;
+  font-weight: 600;
+}
+
+/* 情緒統計分析區塊 */
+.calendar-analytics {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1.5px dashed var(--border-soft);
+}
+
+.analytics-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.analytics-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-main);
+}
+
+.analytics-subtitle {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.analytics-empty {
+  background: var(--bg-oat);
+  border: 1px dashed var(--border-soft);
+  border-radius: 14px;
+  padding: 22px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.stats-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  background: var(--bg-oat);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.kpi-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.kpi-value {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--sage-dark);
+}
+
+.kpi-value.accent {
+  color: var(--terracotta-dark);
+}
+
+.kpi-sub {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.analytics-charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.chart-panel {
+  background: var(--bg-oat);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+
+.chart-panel-title {
+  margin: 0 0 14px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.bar-list {
+  display: grid;
+  gap: 10px;
+}
+
+.bar-row {
+  display: grid;
+  gap: 5px;
+}
+
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.84rem;
+  color: var(--text-main);
+}
+
+.bar-count {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.bar-track {
+  height: 8px;
+  background: var(--bg-soft);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sage), #86aa93);
+  border-radius: var(--radius-pill);
+  transition: width 0.4s ease;
+}
+
+.bar-fill.terracotta {
+  background: linear-gradient(90deg, var(--terracotta), #e5a58d);
+}
+
+/* ==================== 歷史回顧彈窗 (Modal) ==================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(58, 58, 58, 0.45);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 100;
+  animation: fadeSlideIn 0.2s ease;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 640px;
+  max-height: 85vh;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--bg-oat);
+}
+
+.modal-badge {
+  display: inline-block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--sage-light);
+  color: var(--sage-dark);
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 6px;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.modal-close-btn {
+  border: none;
+  background: transparent;
+  font-size: 1.2rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.modal-close-btn:hover {
+  background: var(--bg-soft);
+  color: var(--text-main);
+}
+
+.modal-body {
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: grid;
+  gap: 16px;
+}
+
+.app-footer {
+  text-align: center;
+  margin-top: 28px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ==================== 響應式設計 (RWD) ==================== */
+@media (max-width: 720px) {
+  .app-shell {
+    padding: 16px 14px 30px;
+  }
+  .card {
+    padding: 20px 16px;
+  }
+  .tab-nav {
+    grid-template-columns: 1fr;
+  }
+  .distortion-grid,
+  .rx-compare {
+    grid-template-columns: 1fr;
+  }
+  .step-label {
+    font-size: 0.72rem;
+  }
+  .step-item {
+    min-width: 56px;
+  }
+  .cal-cell {
+    min-height: 60px;
+    padding: 5px;
+  }
+  .cal-weather {
+    font-size: 1.2rem;
+  }
+  .stats-kpi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .analytics-charts-grid {
+    grid-template-columns: 1fr;
+  }
+}

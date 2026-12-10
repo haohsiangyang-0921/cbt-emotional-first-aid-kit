@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>心理學「認知重構」情緒急救箱 | CBT Emotional First-Aid Kit</title>
+  <!-- 引入 Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 頂部標題與分頁導覽列 -->
+    <header class="app-header">
+      <div class="brand-area">
+        <div class="brand-badge" aria-hidden="true">🌿</div>
+        <div>
+          <h1 class="app-title">情緒急救箱</h1>
+          <p class="app-subtitle">心理學「認知重構」自我療癒練習室 · CBT First-Aid Kit</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="核心功能導覽">
+        <button
+          class="tab-btn active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-cbt"
+          id="tab-cbt"
+          data-tab="cbt"
+        >
+          <span class="tab-icon" aria-hidden="true">💭</span>
+          <span>認知扭曲翻譯機</span>
+        </button>
+        <button
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-breath"
+          id="tab-breath"
+          data-tab="breath"
+        >
+          <span class="tab-icon" aria-hidden="true">🌬️</span>
+          <span>4-7-8 呼吸節奏</span>
+        </button>
+        <button
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-calendar"
+          id="tab-calendar"
+          data-tab="calendar"
+        >
+          <span class="tab-icon" aria-hidden="true">🌤️</span>
+          <span>情緒天氣日曆</span>
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== 模組一：認知扭曲翻譯機 ==================== -->
+      <section
+        id="panel-cbt"
+        class="tab-panel active"
+        role="tabpanel"
+        aria-labelledby="tab-cbt"
+      >
+        <div class="card wizard-card">
+          <!-- 步驟進度條 -->
+          <div class="stepper" aria-label="認知重構四步驟進度">
+            <div class="step-item active" data-step="1">
+              <div class="step-circle">1</div>
+              <span class="step-label">捕捉想法</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item" data-step="2">
+              <div class="step-circle">2</div>
+              <span class="step-label">辨識盲點</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item" data-step="3">
+              <div class="step-circle">3</div>
+              <span class="step-label">蘇格拉底提問</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step-item" data-step="4">
+              <div class="step-circle">4</div>
+              <span class="step-label">處方卡</span>
+            </div>
+          </div>
+
+          <!-- 步驟一：捕捉自動化負面想法 -->
+          <div class="wizard-step active" id="wizard-step-1">
+            <div class="step-header">
+              <h2>步驟一：捕捉當下的自動化負面想法</h2>
+              <p class="step-desc">
+                先把腦中盤旋的念頭寫下來。不需要完美，只要誠實記錄此刻讓你感到緊繃的想法。
+              </p>
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="negative-thought-input" class="form-label">此刻讓你困擾的想法是什麼？</label>
+                <button
+                  type="button"
+                  id="demo-thought-btn"
+                  class="btn-demo-inline"
+                  title="隨機填入大學生常見煩惱情境"
+                >
+                  ✨ 填入大學生常見煩惱範例
+                </button>
+              </div>
+              <textarea
+                id="negative-thought-input"
+                class="form-textarea"
+                rows="4"
+                placeholder="例如：期末專題還有好多沒做完，我一定會來不及而被當掉..."
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <span class="form-label">現在最貼近的情緒感受</span>
+              <div class="emotion-tags" id="emotion-tags" role="group" aria-label="情緒標籤選擇">
+                <button type="button" class="emotion-pill active" data-emotion="焦慮">😰 焦慮</button>
+                <button type="button" class="emotion-pill" data-emotion="沮喪">😔 沮喪</button>
+                <button type="button" class="emotion-pill" data-emotion="自我懷疑">🌀 自我懷疑</button>
+                <button type="button" class="emotion-pill" data-emotion="生氣">😠 生氣</button>
+                <button type="button" class="emotion-pill" data-emotion="無力">🪫 無力</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div class="slider-header">
+                <label for="initial-intensity" class="form-label">目前的情緒強度（1～10 分）</label>
+                <span class="intensity-badge" id="initial-intensity-value">7 分</span>
+              </div>
+              <input
+                type="range"
+                id="initial-intensity"
+                class="range-slider"
+                min="1"
+                max="10"
+                value="7"
+              />
+              <div class="slider-scale">
+                <span>1 輕微波動</span>
+                <span>5 中度困擾</span>
+                <span>10 極度強烈</span>
+              </div>
+            </div>
+
+            <p class="inline-warning" id="step1-error" role="alert" hidden>
+              請先寫下或填入一個想法，再繼續下一步喔！
+            </p>
+
+            <div class="wizard-actions right">
+              <button type="button" class="btn btn-primary" id="to-step-2">
+                下一步：辨識思考盲點 →
+              </button>
+            </div>
+          </div>
+
+          <!-- 步驟二：辨識思考盲點 -->
+          <div class="wizard-step" id="wizard-step-2">
+            <div class="step-header">
+              <h2>步驟二：辨識思考盲點（可複選）</h2>
+              <p class="step-desc">
+                大腦在壓力下常會啟動「認知捷徑」。看看剛才的想法，是否落入了以下幾種常見的認知扭曲？
+              </p>
+            </div>
+
+            <div class="distortion-grid" id="distortion-grid">
+              <!-- 由 script.js 動態生成 6 種認知扭曲卡片 -->
+            </div>
+
+            <!-- 心理學白話解析與反問引導區 -->
+            <div class="distortion-insight" id="distortion-insight" aria-live="polite">
+              <div class="insight-placeholder">
+                👆 點擊上方任一張卡片，查看心理學白話解析與自我對話引導
+              </div>
+            </div>
+
+            <p class="inline-warning" id="step2-error" role="alert" hidden>
+              請至少選擇 1 個思考盲點，幫助我們為你配對合適的提問。
+            </p>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-ghost" id="back-to-1">← 上一步</button>
+              <button type="button" class="btn btn-primary" id="to-step-3">
+                下一步：蘇格拉底式提問 →
+              </button>
+            </div>
+          </div>
+
+          <!-- 步驟三：蘇格拉底式提問與認知重構 -->
+          <div class="wizard-step" id="wizard-step-3">
+            <div class="step-header">
+              <h2>步驟三：蘇格拉底式提問與認知重構</h2>
+              <p class="step-desc">
+                試著像一位溫柔而客觀的諮商師一樣，透過這兩個問題檢視剛才的想法，並寫下新的觀點。
+              </p>
+            </div>
+
+            <div class="socratic-box" id="socratic-questions-box">
+              <!-- 由 script.js 根據所選盲點動態填入 2 個提問 -->
+            </div>
+
+            <div class="form-group">
+              <div class="label-row">
+                <label for="reframed-thought-input" class="form-label">
+                  寫下「更客觀、可執行的替代想法」
+                </label>
+                <button
+                  type="button"
+                  id="demo-reframe-btn"
+                  class="btn-demo-inline"
+                  title="填入更客觀的替代想法範例"
+                >
+                  ✨ 填入重構想法範例
+                </button>
+              </div>
+              <textarea
+                id="reframed-thought-input"
+                class="form-textarea"
+                rows="4"
+                placeholder="例如：雖然時間很趕，但我可以先列出最核心的三個部分完成，即使不夠完美，也不代表一定會被當掉。"
+              ></textarea>
+            </div>
+
+            <div class="form-group">
+              <div class="slider-header">
+                <label for="final-intensity" class="form-label">重構後的情緒強度（1～10 分）</label>
+                <span class="intensity-badge sage" id="final-intensity-value">4 分</span>
+              </div>
+              <input
+                type="range"
+                id="final-intensity"
+                class="range-slider"
+                min="1"
+                max="10"
+                value="4"
+              />
+              <div class="slider-scale">
+                <span>1 平靜許多</span>
+                <span>5 稍有緩解</span>
+                <span>10 依然強烈</span>
+              </div>
+            </div>
+
+            <p class="inline-warning" id="step3-error" role="alert" hidden>
+              請寫下你的替代想法，讓這份練習成為專屬你的處方卡！
+            </p>
+
+            <div class="wizard-actions">
+              <button type="button" class="btn btn-ghost" id="back-to-2">← 上一步</button>
+              <button type="button" class="btn btn-accent" id="to-step-4">
+                生成認知重構處方卡 ✨
+              </button>
+            </div>
+          </div>
+
+          <!-- 步驟四：生成「認知重構處方卡」 -->
+          <div class="wizard-step" id="wizard-step-4">
+            <div class="step-header center">
+              <span class="saved-pill">✓ 已自動儲存至情緒天氣日曆</span>
+              <h2>你的專屬「認知重構處方卡」</h2>
+              <p class="step-desc">你剛剛完成了一次溫柔的自我覺察。把這張處方卡收進心裡吧。</p>
+            </div>
+
+            <article class="prescription-card" id="prescription-preview">
+              <!-- 由 script.js 動態渲染處方箋內容 -->
+            </article>
+
+            <div class="wizard-actions center-wrap">
+              <button type="button" class="btn btn-ghost" id="restart-wizard-btn">
+                🔄 再做一次練習
+              </button>
+              <button type="button" class="btn btn-secondary" id="go-breath-btn">
+                🌬️ 配合 4-7-8 呼吸放鬆
+              </button>
+              <button type="button" class="btn btn-primary" id="go-calendar-btn">
+                🌤️ 查看情緒天氣日曆
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組二：4-7-8 呼吸節奏引導器 ==================== -->
+      <section
+        id="panel-breath"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-breath"
+        hidden
+      >
+        <div class="card breath-card">
+          <div class="breath-header">
+            <h2>4-7-8 呼吸節奏引導器</h2>
+            <p class="step-desc">
+              透過「吸氣 4 秒 → 屏息 7 秒 → 吐氣 8 秒」的節奏調節自律神經，搭配 Web Audio 合成的柔和頌缽泛音，幫助身心回到安全平靜的狀態。
+            </p>
+          </div>
+
+          <!-- 中央同心圓呼吸光暈 -->
+          <div class="breath-stage">
+            <div class="breath-halo-outer" id="breath-circle">
+              <div class="breath-halo-mid"></div>
+              <div class="breath-core">
+                <span class="breath-phase" id="breath-phase-text">準備好了嗎</span>
+                <span class="breath-timer" id="breath-timer-text">4-7-8</span>
+                <span class="breath-cycle" id="breath-cycle-text">點擊下方開始練習</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 階段節奏指示條 -->
+          <div class="breath-legend" aria-label="呼吸階段說明">
+            <div class="legend-item" data-phase="inhale">
+              <span class="legend-dot"></span>吸氣 4 秒
+            </div>
+            <div class="legend-item" data-phase="hold">
+              <span class="legend-dot"></span>屏息 7 秒
+            </div>
+            <div class="legend-item" data-phase="exhale">
+              <span class="legend-dot"></span>吐氣 8 秒
+            </div>
+          </div>
+
+          <!-- 控制列 -->
+          <div class="breath-controls">
+            <button type="button" class="btn btn-primary" id="breath-toggle-btn">
+              ▶ 開始呼吸練習
+            </button>
+            <button type="button" class="btn btn-ghost" id="breath-reset-btn">
+              ↺ 重置
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline"
+              id="breath-sound-btn"
+              aria-pressed="true"
+            >
+              🔔 音效：開啟
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 模組三：情緒天氣日曆 ==================== -->
+      <section
+        id="panel-calendar"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-calendar"
+        hidden
+      >
+        <div class="card calendar-card">
+          <div class="calendar-top-bar">
+            <div>
+              <h2>情緒天氣日曆</h2>
+              <p class="step-desc">
+                每一次認知重構都會化作一朵天氣印記。點擊有圖示的日期，回顧當時的處方卡。
+              </p>
+            </div>
+            <!-- Demo 輔助按鈕 -->
+            <div class="calendar-demo-actions">
+              <button type="button" class="btn-demo-inline" id="load-demo-records-btn">
+                ✨ 載入測試紀錄
+              </button>
+              <button type="button" class="btn-demo-danger" id="clear-records-btn">
+                🗑️ 清空紀錄
+              </button>
+            </div>
+          </div>
+
+          <!-- 月份切換與天氣圖例 -->
+          <div class="calendar-toolbar">
+            <div class="month-nav">
+              <button type="button" class="icon-btn" id="prev-month-btn" aria-label="上一個月">
+                ‹
+              </button>
+              <h3 class="current-month-label" id="current-month-label">2026 年 12 月</h3>
+              <button type="button" class="icon-btn" id="next-month-btn" aria-label="下一個月">
+                ›
+              </button>
+            </div>
+
+            <div class="weather-legend">
+              <span>☀️ 晴朗平靜</span>
+              <span>⛅ 多雲轉晴</span>
+              <span>🌧️ 陣雨焦慮</span>
+              <span>⛈️ 雷雨低落</span>
+            </div>
+          </div>
+
+          <!-- 星期標頭與日曆格子 -->
+          <div class="calendar-weekdays">
+            <span>日</span>
+            <span>一</span>
+            <span>二</span>
+            <span>三</span>
+            <span>四</span>
+            <span>五</span>
+            <span>六</span>
+          </div>
+          <div class="calendar-grid" id="calendar-grid">
+            <!-- 由 script.js 動態生成當月日期格子 -->
+          </div>
+
+          <!-- 情緒統計分析區塊 -->
+          <div class="calendar-analytics" id="calendar-analytics">
+            <!-- 由 script.js 動態渲染本月統計數據與分佈圖 -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>心理學期末專題 · 純前端離線運算，所有練習紀錄僅安全儲存於您的瀏覽器本機 (localStorage)</p>
+    </footer>
+  </div>
+
+  <!-- 歷史回顧彈窗 (Modal) -->
+  <div class="modal-backdrop" id="record-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-date-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <span class="modal-badge" id="modal-weather-badge">☀️ 晴朗平靜</span>
+          <h3 id="modal-date-title">2026-12-10 的情緒紀錄</h3>
+        </div>
+        <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label="關閉視窗">
+          ✕
+        </button>
+      </div>
+      <div class="modal-body" id="modal-records-list">
+        <!-- 由 script.js 動態渲染該日所有處方卡 -->
+      </div>
+    </div>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
